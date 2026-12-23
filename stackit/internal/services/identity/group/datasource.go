@@ -70,7 +70,7 @@ func (r *groupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 		"description":     "Description of the group's purpose.",
 		"origin":          "The system of origin for the resource.",
 		"created_at":      "Timestamp of the creation date.",
-		"isTopLevel":      "If it is `true`, the group is the parent group and if it is `false`, the group is a child group.",
+		"is_top_level":    "If it is `true`, the group is the parent group and if it is `false`, the group is a child group.",
 	}
 
 	resp.Schema = schema.Schema{

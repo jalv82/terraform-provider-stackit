@@ -33,5 +33,5 @@ data "stackit_identity_group" "group" {
 - `description` (String) Description of the group's purpose.
 - `display_name` (String) Display name of the group.
 - `id` (String) Terraform's internal resource ID, structured as "`organization_id`,`group_id`".
-- `is_top_level` (Boolean)
+- `is_top_level` (Boolean) If it is `true`, the group is the parent group and if it is `false`, the group is a child group.
 - `origin` (String) The system of origin for the resource.

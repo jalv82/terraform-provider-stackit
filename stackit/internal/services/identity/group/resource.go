@@ -76,7 +76,7 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 		"origin":          "The system of origin for the resource.",
 		"created_at":      "Timestamp of the creation date.",
 		"updated_at":      "Timestamp of the update date.",
-		"isTopLevel":      "If it is `true`, the group is the parent group and if it is `false`, the group is a child group.",
+		"is_top_level":    "If it is `true`, the group is the parent group and if it is `false`, the group is a child group.",
 	}
 
 	resp.Schema = schema.Schema{
