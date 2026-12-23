@@ -30,8 +30,8 @@ var (
 	_ resource.ResourceWithImportState = &groupResource{}
 )
 
-// Model maps the Terraform state to the resource schema.
-type Model struct {
+// ResourceModel maps the Terraform state to the resource schema.
+type ResourceModel struct {
 	Id             types.String `tfsdk:"id"`
 	OrganizationId types.String `tfsdk:"organization_id"`
 	GroupId        types.String `tfsdk:"group_id"`
@@ -137,7 +137,7 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 }
 
 func (r *groupResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var model Model
+	var model ResourceModel
 	diags := req.Plan.Get(ctx, &model)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -177,7 +177,7 @@ func (r *groupResource) Create(ctx context.Context, req resource.CreateRequest, 
 }
 
 func (r *groupResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var model Model
+	var model ResourceModel
 	diags := req.State.Get(ctx, &model)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -211,7 +211,7 @@ func (r *groupResource) Read(ctx context.Context, req resource.ReadRequest, resp
 }
 
 func (r *groupResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var model Model
+	var model ResourceModel
 	diags := req.Plan.Get(ctx, &model)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -246,7 +246,7 @@ func (r *groupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 }
 
 func (r *groupResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var model Model
+	var model ResourceModel
 	diags := req.State.Get(ctx, &model)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -292,7 +292,7 @@ func (r *groupResource) ImportState(ctx context.Context, req resource.ImportStat
 	tflog.Info(ctx, "Identity group state imported")
 }
 
-func toCreatePayload(model *Model) (identity.CreateGroupPayload, error) {
+func toCreatePayload(model *ResourceModel) (identity.CreateGroupPayload, error) {
 	if model == nil {
 		return identity.CreateGroupPayload{}, fmt.Errorf("nil model")
 	}
@@ -303,7 +303,7 @@ func toCreatePayload(model *Model) (identity.CreateGroupPayload, error) {
 	}, nil
 }
 
-func toUpdatePayload(model *Model) (identity.UpdateGroupPayload, error) {
+func toUpdatePayload(model *ResourceModel) (identity.UpdateGroupPayload, error) {
 	if model == nil {
 		return identity.UpdateGroupPayload{}, fmt.Errorf("nil model")
 	}
@@ -314,7 +314,7 @@ func toUpdatePayload(model *Model) (identity.UpdateGroupPayload, error) {
 	}, nil
 }
 
-func mapCreateFields(resp *identity.CreateGroupResponse, model *Model) error {
+func mapCreateFields(resp *identity.CreateGroupResponse, model *ResourceModel) error {
 	if resp == nil {
 		return fmt.Errorf("response input is nil")
 	}
@@ -341,7 +341,7 @@ func mapCreateFields(resp *identity.CreateGroupResponse, model *Model) error {
 	return nil
 }
 
-func mapFields(resp *identity.Group, model *Model) error {
+func mapFields(resp *identity.Group, model *ResourceModel) error {
 	if resp == nil {
 		return fmt.Errorf("response input is nil")
 	}
@@ -362,7 +362,7 @@ func mapFields(resp *identity.Group, model *Model) error {
 	return nil
 }
 
-func mapUpdateFields(resp *identity.UpdateGroupResponse, model *Model) error {
+func mapUpdateFields(resp *identity.UpdateGroupResponse, model *ResourceModel) error {
 	if resp == nil {
 		return fmt.Errorf("response input is nil")
 	}

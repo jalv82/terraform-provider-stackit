@@ -12,13 +12,13 @@ import (
 func TestToCreatePayload(t *testing.T) {
 	tests := []struct {
 		description string
-		input       *Model
+		input       *ResourceModel
 		expected    identity.CreateGroupPayload
 		isValid     bool
 	}{
 		{
 			description: "default_values_null_description",
-			input: &Model{
+			input: &ResourceModel{
 				DisplayName: types.StringValue("example-group"),
 				Description: types.StringNull(),
 			},
@@ -30,7 +30,7 @@ func TestToCreatePayload(t *testing.T) {
 		},
 		{
 			description: "with_description",
-			input: &Model{
+			input: &ResourceModel{
 				DisplayName: types.StringValue("example-group"),
 				Description: types.StringValue("example description"),
 			},
@@ -42,7 +42,7 @@ func TestToCreatePayload(t *testing.T) {
 		},
 		{
 			description: "with_empty_description",
-			input: &Model{
+			input: &ResourceModel{
 				DisplayName: types.StringValue("example-group"),
 				Description: types.StringValue(""),
 			},
@@ -83,13 +83,13 @@ func TestToCreatePayload(t *testing.T) {
 func TestToUpdatePayload(t *testing.T) {
 	tests := []struct {
 		description string
-		input       *Model
+		input       *ResourceModel
 		expected    identity.UpdateGroupPayload
 		isValid     bool
 	}{
 		{
 			description: "default_values_null_description",
-			input: &Model{
+			input: &ResourceModel{
 				DisplayName: types.StringValue("updated-group"),
 				Description: types.StringNull(),
 			},
@@ -101,7 +101,7 @@ func TestToUpdatePayload(t *testing.T) {
 		},
 		{
 			description: "with_description",
-			input: &Model{
+			input: &ResourceModel{
 				DisplayName: types.StringValue("updated-group"),
 				Description: types.StringValue("updated description"),
 			},
@@ -151,8 +151,8 @@ func TestMapCreateFields(t *testing.T) {
 	tests := []struct {
 		description   string
 		input         *identity.CreateGroupResponse
-		initialModel  *Model
-		expectedModel Model
+		initialModel  *ResourceModel
+		expectedModel ResourceModel
 		isValid       bool
 	}{
 		{
@@ -164,10 +164,10 @@ func TestMapCreateFields(t *testing.T) {
 				Origin:      &origin,
 				CreatedAt:   new(createdAt),
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				OrganizationId: types.StringValue(orgId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -189,10 +189,10 @@ func TestMapCreateFields(t *testing.T) {
 				Origin:      nil,
 				CreatedAt:   nil,
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				OrganizationId: types.StringValue(orgId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -208,7 +208,7 @@ func TestMapCreateFields(t *testing.T) {
 		{
 			description:  "nil_response",
 			input:        nil,
-			initialModel: &Model{OrganizationId: types.StringValue(orgId)},
+			initialModel: &ResourceModel{OrganizationId: types.StringValue(orgId)},
 			isValid:      false,
 		},
 		{
@@ -217,7 +217,7 @@ func TestMapCreateFields(t *testing.T) {
 				Id:          nil,
 				DisplayName: new("example-group"),
 			},
-			initialModel: &Model{OrganizationId: types.StringValue(orgId)},
+			initialModel: &ResourceModel{OrganizationId: types.StringValue(orgId)},
 			isValid:      false,
 		},
 		{
@@ -259,8 +259,8 @@ func TestMapFields(t *testing.T) {
 	tests := []struct {
 		description   string
 		input         *identity.Group
-		initialModel  *Model
-		expectedModel Model
+		initialModel  *ResourceModel
+		expectedModel ResourceModel
 		isValid       bool
 	}{
 		{
@@ -273,10 +273,10 @@ func TestMapFields(t *testing.T) {
 				CreatedAt:   createdAt,
 				IsTopLevel:  true,
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				OrganizationId: types.StringValue(orgId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -298,10 +298,10 @@ func TestMapFields(t *testing.T) {
 				CreatedAt:   createdAt,
 				IsTopLevel:  false,
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				OrganizationId: types.StringValue(orgId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -316,7 +316,7 @@ func TestMapFields(t *testing.T) {
 		{
 			description:  "nil_response",
 			input:        nil,
-			initialModel: &Model{OrganizationId: types.StringValue(orgId)},
+			initialModel: &ResourceModel{OrganizationId: types.StringValue(orgId)},
 			isValid:      false,
 		},
 		{
@@ -359,8 +359,8 @@ func TestMapUpdateFields(t *testing.T) {
 	tests := []struct {
 		description   string
 		input         *identity.UpdateGroupResponse
-		initialModel  *Model
-		expectedModel Model
+		initialModel  *ResourceModel
+		expectedModel ResourceModel
 		isValid       bool
 	}{
 		{
@@ -372,12 +372,12 @@ func TestMapUpdateFields(t *testing.T) {
 				CreatedAt:   new(createdAt),
 				UpdatedAt:   new(updatedAt),
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -397,12 +397,12 @@ func TestMapUpdateFields(t *testing.T) {
 				CreatedAt:   nil,
 				UpdatedAt:   nil,
 			},
-			initialModel: &Model{
+			initialModel: &ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
 			},
-			expectedModel: Model{
+			expectedModel: ResourceModel{
 				Id:             types.StringValue(orgId + core.Separator + groupId),
 				OrganizationId: types.StringValue(orgId),
 				GroupId:        types.StringValue(groupId),
@@ -416,7 +416,7 @@ func TestMapUpdateFields(t *testing.T) {
 		{
 			description:  "nil_response",
 			input:        nil,
-			initialModel: &Model{OrganizationId: types.StringValue(orgId)},
+			initialModel: &ResourceModel{OrganizationId: types.StringValue(orgId)},
 			isValid:      false,
 		},
 		{
