@@ -34,8 +34,12 @@ resource "stackit_identity_group" "group" {
 
 ### Read-Only
 
+- `created_at` (String) Timestamp of the creation date.
 - `group_id` (String) The internal UUID of the group.
 - `id` (String) Terraform's internal resource ID, structured as "`organization_id`,`group_id`".
+- `is_top_level` (Boolean)
+- `origin` (String) The system of origin for the resource.
+- `updated_at` (String) Timestamp of the update date.
 
 ## Import
 

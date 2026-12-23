@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -36,6 +37,10 @@ type Model struct {
 	GroupId        types.String `tfsdk:"group_id"`
 	DisplayName    types.String `tfsdk:"display_name"`
 	Description    types.String `tfsdk:"description"`
+	Origin         types.String `tfsdk:"origin"`
+	CreatedAt      types.String `tfsdk:"created_at"`
+	UpdatedAt      types.String `tfsdk:"updated_at"`
+	IsTopLevel     types.Bool   `tfsdk:"is_top_level"`
 }
 
 func NewGroupResource() resource.Resource {
@@ -68,6 +73,10 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 		"group_id":        "The internal UUID of the group.",
 		"display_name":    "Display name of the group.",
 		"description":     "Description of the group.",
+		"origin":          "The system of origin for the resource.",
+		"created_at":      "Timestamp of the creation date.",
+		"updated_at":      "Timestamp of the update date.",
+		"isTopLevel":      "If it is `true`, the group is the parent group and if it is `false`, the group is a child group.",
 	}
 
 	resp.Schema = schema.Schema{
@@ -86,9 +95,7 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 					validate.UUID(),
 					validate.NoSeparator(),
 				},
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
-				},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"group_id": schema.StringAttribute{
 				Description:   descriptions["group_id"],
@@ -105,6 +112,25 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			"description": schema.StringAttribute{
 				Description: descriptions["description"],
 				Optional:    true,
+			},
+			"origin": schema.StringAttribute{
+				Description:   descriptions["origin"],
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
+			"created_at": schema.StringAttribute{
+				Description:   descriptions["created_at"],
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
+			"updated_at": schema.StringAttribute{
+				Description: descriptions["updated_at"],
+				Computed:    true,
+			},
+			"is_top_level": schema.BoolAttribute{
+				Description:   descriptions["is_top_level"],
+				Computed:      true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 		},
 	}
@@ -305,6 +331,12 @@ func mapCreateFields(resp *identity.CreateGroupResponse, model *Model) error {
 	model.GroupId = types.StringPointerValue(resp.Id)
 	model.DisplayName = types.StringPointerValue(resp.DisplayName)
 	model.Description = types.StringPointerValue(resp.Description)
+	model.Origin = types.StringPointerValue((*string)(resp.Origin))
+	model.CreatedAt = types.StringPointerValue(resp.CreatedAt)
+
+	// These fields are not included in the response.
+	model.UpdatedAt = types.StringPointerValue(resp.CreatedAt)
+	model.IsTopLevel = types.BoolValue(true)
 
 	return nil
 }
@@ -323,6 +355,9 @@ func mapFields(resp *identity.Group, model *Model) error {
 	model.GroupId = types.StringValue(resp.Id)
 	model.DisplayName = types.StringValue(resp.DisplayName)
 	model.Description = types.StringValue(resp.Description)
+	model.Origin = types.StringValue(string(resp.Origin))
+	model.CreatedAt = types.StringValue(resp.CreatedAt)
+	model.IsTopLevel = types.BoolValue(resp.IsTopLevel)
 
 	return nil
 }
@@ -335,8 +370,14 @@ func mapUpdateFields(resp *identity.UpdateGroupResponse, model *Model) error {
 		return fmt.Errorf("model input is nil")
 	}
 
+	orgId := model.OrganizationId.ValueString()
+
+	model.Id = types.StringValue(fmt.Sprintf("%s%s%s", orgId, core.Separator, *resp.Id))
+	model.GroupId = types.StringPointerValue(resp.Id)
 	model.DisplayName = types.StringPointerValue(resp.DisplayName)
 	model.Description = types.StringPointerValue(resp.Description)
+	model.CreatedAt = types.StringPointerValue(resp.CreatedAt)
+	model.UpdatedAt = types.StringPointerValue(resp.UpdatedAt)
 
 	return nil
 }
