@@ -108,6 +108,8 @@ func TestMapUsersDataSourceFields(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var modelPtr *Model
 			if tt.description != "nil_model" {
 				modelCopy := tt.initialModel
